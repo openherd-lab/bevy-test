@@ -18,8 +18,11 @@ pub struct BuildingsPlugin;
 
 impl Plugin for BuildingsPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, (cabin, dock, campfire, fences, lanterns))
-            .add_systems(Update, (flicker, flames, embers, smoke, bob));
+        app.add_systems(
+            Startup,
+            (cabin, dock, campfire, fences, lanterns, well_and_sign),
+        )
+        .add_systems(Update, (flicker, flames, embers, smoke, bob));
     }
 }
 
@@ -905,11 +908,15 @@ const FENCES: [&[Vec2]; 2] = [
 
 /// Lantern posts beside the paths, and the way their arm points (0 is +X, positive turns left).
 const LANTERNS: [(Vec2, f32); 4] = [
-    (Vec2::new(3.3, 14.0), PI),
+    (Vec2::new(5.0, 14.9), PI),
     (Vec2::new(4.6, 2.4), 2.6),
     (Vec2::new(-9.0, -5.0), -1.3),
     (Vec2::new(-10.6, 1.2), 0.9),
 ];
+
+const WELL: Vec2 = Vec2::new(5.4, 8.6);
+/// At the fork of the paths.
+const SIGN: Vec2 = Vec2::new(2.1, 5.6);
 
 /// Where the log seats lie around the campfire, as angles from +X towards +Z.
 const SEATS: [f32; 3] = [0.35, 1.65, 2.95];
@@ -1350,6 +1357,272 @@ fn lanterns(
             MeshMaterial3d(glow(&mut materials)),
             NotShadowCaster
         )],
+    ));
+}
+
+/// A roofed stone well, and a signpost at the fork.
+fn well_and_sign(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    let mut g = Geo::new(71);
+    let base =
+        Transform::from_translation(on_ground(WELL)).with_rotation(Quat::from_rotation_y(0.5));
+    let n = 12;
+    for row in 0..5 {
+        for i in 0..n {
+            let a = (i as f32 + 0.5 * (row % 2) as f32) / n as f32 * TAU;
+            let turn = Quat::from_rotation_y(-a);
+            g.at = Transform::from_translation(
+                turn * Vec3::X * 0.72 + Vec3::Y * (row as f32 * 0.18 - 0.02),
+            )
+            .with_rotation(turn);
+            g.stone(Vec3::ZERO, Vec3::new(0.26, 0.19, 0.4), hex(STONE));
+        }
+    }
+    // The rim, and dark water inside
+    for i in 0..n {
+        let turn = Quat::from_rotation_y(-(i as f32) / n as f32 * TAU);
+        g.at =
+            Transform::from_translation(turn * Vec3::X * 0.72 + Vec3::Y * 0.84).with_rotation(turn);
+        let c = g.vary(hex(0xa39e94), 0.1);
+        g.block(Vec3::ZERO, Vec3::new(0.38, 0.09, 0.4), 0.025, c);
+    }
+    g.at = Transform::IDENTITY;
+    g.bar(
+        Vec3::Y * -0.3,
+        Vec3::Y * 0.42,
+        0.64,
+        0.64,
+        14,
+        hex(0x3b3a38),
+        hex(0x12242b),
+    );
+    // Posts, windlass and rope
+    let wood = hex(TRIM);
+    for s in [-1.0, 1.0] {
+        let x = s * 0.78;
+        g.block(
+            Vec3::new(x, 1.35, 0.0),
+            Vec3::new(0.12, 1.4, 0.14),
+            0.015,
+            wood,
+        );
+        g.boxx(
+            Vec3::new(x, 1.98, 0.0),
+            Vec3::new(0.09, 0.09, 1.2),
+            Quat::IDENTITY,
+            0.01,
+            wood,
+        );
+    }
+    g.bar(
+        Vec3::new(-0.95, 1.45, 0.0),
+        Vec3::new(0.95, 1.45, 0.0),
+        0.06,
+        0.06,
+        9,
+        hex(LOG),
+        hex(LOG_END),
+    );
+    for i in 0..9 {
+        let x = -0.2 + i as f32 * 0.05;
+        g.bar(
+            Vec3::new(x, 1.45, 0.0),
+            Vec3::new(x + 0.045, 1.45, 0.0),
+            0.085,
+            0.085,
+            9,
+            hex(0xcdb88a),
+            hex(0xcdb88a),
+        );
+    }
+    let iron = hex(IRON);
+    g.bar(
+        Vec3::new(0.95, 1.45, 0.0),
+        Vec3::new(0.95, 1.2, 0.12),
+        0.018,
+        0.018,
+        6,
+        iron,
+        iron,
+    );
+    g.bar(
+        Vec3::new(0.93, 1.2, 0.12),
+        Vec3::new(1.14, 1.2, 0.12),
+        0.024,
+        0.024,
+        6,
+        wood,
+        wood,
+    );
+    g.bar(
+        Vec3::new(0.0, 1.38, 0.08),
+        Vec3::new(0.0, 1.17, 0.08),
+        0.013,
+        0.013,
+        5,
+        hex(0xcdb88a),
+        hex(0xcdb88a),
+    );
+    // The bucket, hanging over the rim's middle
+    for i in 0..10 {
+        let d = Quat::from_rotation_y(i as f32 / 10.0 * TAU) * Vec3::X;
+        let o = Vec3::new(0.0, 0.0, 0.08);
+        let c = g.vary(hex(PLANK), 0.14);
+        g.bar(
+            o + d * 0.11 + Vec3::Y * 0.76,
+            o + d * 0.14 + Vec3::Y * 1.02,
+            0.045,
+            0.048,
+            5,
+            c,
+            c,
+        );
+    }
+    for s in [-1.0, 1.0] {
+        g.bar(
+            Vec3::new(s * 0.15, 1.0, 0.08),
+            Vec3::new(0.0, 1.18, 0.08),
+            0.009,
+            0.009,
+            4,
+            iron,
+            iron,
+        );
+    }
+    g.bar(
+        Vec3::new(0.0, 0.94, 0.08),
+        Vec3::new(0.0, 0.97, 0.08),
+        0.19,
+        0.19,
+        14,
+        iron,
+        hex(0x1d3a44),
+    );
+    for s in [-1.0, 1.0] {
+        shingles(
+            &mut g,
+            -1.12,
+            1.12,
+            Vec2::new(1.94, s * 0.78),
+            Vec2::new(2.52, 0.0),
+            4,
+        );
+    }
+    g.bar(
+        Vec3::new(-1.14, 2.55, 0.0),
+        Vec3::new(1.14, 2.55, 0.0),
+        0.05,
+        0.05,
+        7,
+        wood,
+        hex(LOG_END),
+    );
+    // Gable ends
+    for s in [-1.0, 1.0] {
+        let p = |x: f32| {
+            [
+                Vec3::new(x, 1.98, 0.68),
+                Vec3::new(x, 1.98, -0.68),
+                Vec3::new(x, 2.46, 0.0),
+            ]
+        };
+        let c = hex(PLANK);
+        g.tri(p(s * 0.82), Vec3::Y * 2.0, c);
+        g.tri(p(s * 0.80), Vec3::new(s * 9.0, 2.0, 0.0), c);
+    }
+    commands.spawn((
+        Name::new("Well"),
+        Mesh3d(meshes.add(g.build())),
+        MeshMaterial3d(matte(&mut materials)),
+        base,
+        Collider::Circle { radius: 0.95 },
+    ));
+
+    // The signpost: an arm for each way
+    let mut g = Geo::new(72);
+    let o = on_ground(SIGN);
+    g.bar(
+        Vec3::Y * -0.3,
+        Vec3::Y * 2.05,
+        0.075,
+        0.06,
+        8,
+        hex(LOG),
+        hex(LOG_END),
+    );
+    g.bar(
+        Vec3::Y * 2.05,
+        Vec3::Y * 2.16,
+        0.09,
+        0.02,
+        8,
+        hex(TRIM),
+        hex(TRIM),
+    );
+    for (to, y, paint) in [
+        (CABIN, 1.84, 0x9c5a40),
+        (DOCK_START, 1.58, 0x35606b),
+        (SPAWN, 1.32, 0x6f7142),
+    ] {
+        let d = to - SIGN;
+        g.at = Transform::from_xyz(0.0, y, 0.0)
+            .with_rotation(Quat::from_rotation_y(-d.to_angle() + g.jit(0.04)));
+        let c = g.vary(hex(0xc2a47c), 0.08);
+        // A pointed board: flat sides, extruded across
+        let edge = [
+            (-0.18, -0.1),
+            (0.62, -0.1),
+            (0.8, 0.0),
+            (0.62, 0.1),
+            (-0.18, 0.1),
+        ];
+        let mid = Vec3::new(0.3, 0.0, 0.085);
+        let at = |i: usize, z: f32, k: f32| {
+            let (x, y) = edge[i % 5];
+            Vec3::new(0.3 + (x - 0.3) * k, y * k, z)
+        };
+        for (z, k, c) in [
+            (0.065, 1.0, c),
+            (0.105, 1.0, c),
+            (0.107, 0.72, hex(paint)),
+            (0.063, 0.72, hex(paint)),
+        ] {
+            for i in 1..4 {
+                g.tri([at(0, z, k), at(i, z, k), at(i + 1, z, k)], mid, c);
+            }
+        }
+        for i in 0..5 {
+            g.quad(
+                [
+                    at(i, 0.065, 1.0),
+                    at(i + 1, 0.065, 1.0),
+                    at(i + 1, 0.105, 1.0),
+                    at(i, 0.105, 1.0),
+                ],
+                mid,
+                c,
+            );
+        }
+    }
+    g.at = Transform::IDENTITY;
+    for k in 0..6 {
+        let a = k as f32 / 6.0 * TAU;
+        let s = 0.16 + g.rnd() * 0.08;
+        g.stone(
+            Vec3::new(a.cos() * 0.17, 0.03, a.sin() * 0.17),
+            Vec3::new(s, s * 0.8, s),
+            hex(STONE),
+        );
+    }
+    commands.spawn((
+        Name::new("Signpost"),
+        Mesh3d(meshes.add(g.build())),
+        MeshMaterial3d(matte(&mut materials)),
+        Transform::from_translation(o),
+        Collider::Circle { radius: 0.15 },
     ));
 }
 
