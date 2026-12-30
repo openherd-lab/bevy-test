@@ -96,12 +96,18 @@ await picture('start');
 
 const mouse = (type, x, y, more = {}) => call('Input.dispatchMouseEvent', { type, x, y, ...more });
 const button = { button: 'left', clickCount: 1 };
-await mouse('mousePressed', width / 2, height / 2, button);
-await mouse('mouseReleased', width / 2, height / 2, button);
-await frames(2);
-if (!await evaluate("document.pointerLockElement?.id === 'game'")) {
-  console.error('A click did not capture the mouse');
-  await finish(1);
+// Chrome lets a click capture the mouse for five seconds. Without a graphics card a frame can take
+// longer than that, so click again, as a person would; it has to work within a few tries.
+const captured = () => evaluate("document.pointerLockElement?.id === 'game'");
+for (let tries = 1; !await captured(); tries++) {
+  if (tries > 6) {
+    console.error('Six clicks did not capture the mouse');
+    await finish(1);
+  }
+  await mouse('mousePressed', width / 2, height / 2, button);
+  await mouse('mouseReleased', width / 2, height / 2, button);
+  await frames(2);
+  console.log(`click ${tries}: ${await captured() ? 'has' : 'does not have'} the mouse`);
 }
 await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'w', code: 'KeyW', windowsVirtualKeyCode: 87 });
 await frames(12);
