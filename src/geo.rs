@@ -1,7 +1,9 @@
 //! A small mesh builder: beveled boxes, tapered cylinders and loose triangles with vertex colours,
 //! all collected into one mesh so that a whole cabin is one draw call.
 
-use bevy::{asset::RenderAssetUsages, mesh::Mesh, prelude::*, render::render_resource::PrimitiveTopology};
+use bevy::{
+    asset::RenderAssetUsages, mesh::Mesh, prelude::*, render::render_resource::PrimitiveTopology,
+};
 
 /// Linear colour from an sRGB hex number, like `0x8a5a3c`.
 pub fn hex(c: u32) -> LinearRgba {
@@ -23,7 +25,13 @@ pub struct Geo {
 
 impl Geo {
     pub fn new(seed: u32) -> Self {
-        Self { pos: vec![], nor: vec![], col: vec![], at: Transform::IDENTITY, seed: seed.wrapping_mul(747796405) | 1 }
+        Self {
+            pos: vec![],
+            nor: vec![],
+            col: vec![],
+            at: Transform::IDENTITY,
+            seed: seed.wrapping_mul(747796405) | 1,
+        }
     }
 
     /// A number in 0..1, the same sequence for the same seed.
@@ -47,7 +55,8 @@ impl Geo {
 
     fn vert(&mut self, p: Vec3, n: Vec3, c: LinearRgba) {
         self.pos.push(self.at.transform_point(p).to_array());
-        self.nor.push((self.at.rotation * n).normalize_or_zero().to_array());
+        self.nor
+            .push((self.at.rotation * n).normalize_or_zero().to_array());
         self.col.push([c.red, c.green, c.blue, c.alpha]);
     }
 
@@ -89,7 +98,8 @@ impl Geo {
                 g
             };
             for s in S {
-                let f = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].map(|(p, q)| corner(sg(s, p, q), a));
+                let f = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
+                    .map(|(p, q)| corner(sg(s, p, q), a));
                 self.quad(f, o, c);
                 if b > 0.0 {
                     // The edges along axis `a`.
@@ -123,7 +133,16 @@ impl Geo {
 
     /// A round, tapering bar from `a` to `b` with `n` sides, smooth around, its ends coloured `end`.
     #[allow(clippy::too_many_arguments)]
-    pub fn bar(&mut self, a: Vec3, b: Vec3, ra: f32, rb: f32, n: usize, c: LinearRgba, end: LinearRgba) {
+    pub fn bar(
+        &mut self,
+        a: Vec3,
+        b: Vec3,
+        ra: f32,
+        rb: f32,
+        n: usize,
+        c: LinearRgba,
+        end: LinearRgba,
+    ) {
         let d = (b - a).normalize_or_zero();
         let u = d.any_orthonormal_vector();
         let v = d.cross(u);
@@ -151,9 +170,12 @@ impl Geo {
     }
 
     pub fn build(self) -> Mesh {
-        Mesh::new(PrimitiveTopology::TriangleList, RenderAssetUsages::default())
-            .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, self.pos)
-            .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, self.nor)
-            .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, self.col)
+        Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::default(),
+        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, self.pos)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, self.nor)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, self.col)
     }
 }
