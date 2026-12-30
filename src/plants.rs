@@ -309,8 +309,8 @@ fn birch(seed: u32) -> Mesh {
             &mut rng,
             to,
             Vec3::new(r, r * 0.8, r),
-            190,
-            0.105,
+            130,
+            0.127,
             dark,
             light,
             0.35 + t * 0.35,
@@ -331,8 +331,8 @@ fn bush(seed: u32) -> Mesh {
             &mut rng,
             c,
             Vec3::new(r, r * 0.85, r),
-            300,
-            0.052,
+            170,
+            0.069,
             dark,
             light,
             0.12,
@@ -583,6 +583,9 @@ fn plant(
                 ))
                 .with_scale(Vec3::splat(size)),
         ));
+        if size < 0.3 {
+            rock.insert(NotShadowCaster);
+        }
         if size > 0.35 {
             rock.insert(Collider::Circle { radius: size * 0.9 });
         }
