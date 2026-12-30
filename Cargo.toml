@@ -32,7 +32,7 @@ bevy = { version = "0.20.1", default-features = false, features = [
 
 # Our own Bevy: 0.20.1 plus the sun rays (`LightShafts`). The README says how to change it.
 [patch.crates-io]
-bevy = { git = "https://github.com/openherd-lab/bevy", branch = "light-shafts" }
+bevy = { git = "https://github.com/openherd-lab/bevy", branch = "lakeside-0.20.1" }
 
 # Our own code builds quickly, Bevy runs fast, and target/ stays small.
 [profile.dev]
