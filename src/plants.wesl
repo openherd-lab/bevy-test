@@ -2,8 +2,10 @@
 // a vertex sways and uv.y how much it flutters; there are no textures.
 import bevy_pbr::render::{
     mesh_functions,
-    forward_io::{Vertex, VertexOutput, decompress_vertex},
+    forward_io::{Vertex, VertexOutput, FragmentOutput, decompress_vertex},
     mesh_view_bindings::globals,
+    pbr_fragment::pbr_input_from_standard_material,
+    pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing},
     view_transformations::position_world_to_clip,
 };
 
@@ -43,5 +45,18 @@ fn vertex(packed: Vertex) -> VertexOutput {
     @if(VISIBILITY_RANGE_DITHER)
     out.visibility_range_dither = mesh_functions::get_visibility_range_dither_level(
         packed.instance_index, world_from_local[3]);
+    return out;
+}
+
+// At the edge of a triangle, antialiasing shades some pixels at a point just outside it, where a
+// colour that darkens towards the edge is below zero. Without this they'd be black and blue dots.
+@fragment
+fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
+    var v = in;
+    @if(VERTEX_COLORS)
+    v.color = max(in.color, vec4<f32>(0.0));
+    let pbr = pbr_input_from_standard_material(v, is_front);
+    var out: FragmentOutput;
+    out.color = main_pass_post_lighting_processing(pbr, apply_pbr_lighting(pbr));
     return out;
 }
