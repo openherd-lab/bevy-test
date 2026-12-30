@@ -1,0 +1,52 @@
+[package]
+name = "bevy-test"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "A small lakeside clearing you can walk around in, made with Bevy by several AI agents"
+repository = "https://github.com/openherd-lab/bevy-test"
+
+[dependencies]
+# No audio, gamepad, gltf or picking: it keeps the build and the wasm file small.
+bevy = { version = "0.20.1", default-features = false, features = [
+    "std",
+    "default_app",
+    "3d_api",
+    "bevy_render",
+    "bevy_core_pipeline",
+    "bevy_pbr",
+    "bevy_post_process",
+    "bevy_anti_alias",
+    "bevy_winit",
+    "ui_api",
+    "bevy_ui_render",
+    "default_font",
+    "keyboard",
+    "mouse",
+    "touch",
+    "multi_threaded",
+    "webgl2",
+    "x11",
+    "wayland",
+] }
+
+# Our own code builds quickly, Bevy runs fast, and target/ stays small.
+[profile.dev]
+opt-level = 1
+debug = false
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
+
+[profile.release]
+debug = false
+
+# What the browser downloads: small first.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
