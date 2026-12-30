@@ -91,24 +91,24 @@ while (!await evaluate("document.getElementById('loading').classList.contains('d
   }
   await wait(0.3);
 }
-await frames(20);
+await frames(4);
 await picture('start');
 
 const mouse = (type, x, y, more = {}) => call('Input.dispatchMouseEvent', { type, x, y, ...more });
 const button = { button: 'left', clickCount: 1 };
 await mouse('mousePressed', width / 2, height / 2, button);
 await mouse('mouseReleased', width / 2, height / 2, button);
-await frames(5);
+await frames(2);
 console.log('pointer locked:', await evaluate("document.pointerLockElement?.id === 'game'"));
 await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'w', code: 'KeyW', windowsVirtualKeyCode: 87 });
-await frames(40);
+await frames(12);
 await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'w', code: 'KeyW', windowsVirtualKeyCode: 87 });
 await picture('walked');
 for (let i = 1; i <= 10; i++) await mouse('mouseMoved', width / 2 + i * 20, height / 2);
-await frames(5);
+await frames(2);
 await picture('turned');
 const start = Date.now();
-await frames(10);
-console.log(`${(10000 / (Date.now() - start)).toFixed(1)} frames a second`);
+await frames(3);
+console.log(`${(3000 / (Date.now() - start)).toFixed(1)} frames a second`);
 clearTimeout(deadline);
 await finish(0);
