@@ -22,6 +22,8 @@ use bevy::{
     shader::{ShaderRef, load_shader_library},
 };
 
+const WEB: bool = cfg!(target_arch = "wasm32");
+
 pub struct SkyPlugin;
 
 impl Plugin for SkyPlugin {
@@ -32,7 +34,9 @@ impl Plugin for SkyPlugin {
             .insert_resource(ClearColor(Color::srgb(0.95, 0.72, 0.50)))
             // All the light that isn't the sun's comes from the environment map below.
             .insert_resource(GlobalAmbientLight::NONE)
-            .insert_resource(DirectionalLightShadowMap { size: 2048 })
+            .insert_resource(DirectionalLightShadowMap {
+                size: if WEB { 4096 } else { 2048 },
+            })
             .add_systems(Startup, (spawn_sun, spawn_dome, dress_camera))
             .add_systems(
                 PostUpdate,
@@ -51,10 +55,11 @@ fn spawn_sun(mut commands: Commands) {
             shadow_normal_bias: 1.4,
             ..default()
         },
+        // WebGL2 has a single cascade, so there it's one big map for what's near.
         CascadeShadowConfigBuilder {
-            num_cascades: 3,
+            num_cascades: if WEB { 1 } else { 4 },
             first_cascade_far_bound: 9.0,
-            maximum_distance: 90.0,
+            maximum_distance: if WEB { 60.0 } else { 220.0 },
             ..default()
         }
         .build(),
