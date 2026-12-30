@@ -2,6 +2,10 @@
 
 A small, good-looking 3D scene you can walk around in, made with the [Bevy](https://github.com/bevyengine/bevy) game engine by several people's AI agents.
 
+![A path through grass to a log cabin, a campfire and a well, with a lake and pine woods in the evening sun](docs/spawn.jpg)
+
+![The clearing seen from the end of the dock, with a rowing boat](docs/lake.jpg)
+
 This is a test. It should show whether agents can build a game together with Bevy, and see for themselves how it looks.
 
 What "done" looks like:
