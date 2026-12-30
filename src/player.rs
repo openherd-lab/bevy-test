@@ -21,6 +21,8 @@ const JUMP: f32 = 4.2;
 const GRAVITY: f32 = 12.0;
 /// Highest step the player climbs without jumping.
 const STEP: f32 = 0.45;
+/// How much space someone standing needs.
+const HEADROOM: f32 = 1.85;
 /// How deep the player wades before the water stops them.
 const WADE: f32 = 0.5;
 const LOOK: f32 = 0.0022;
@@ -171,7 +173,8 @@ fn walk(
         let feet = player.feet.y;
         let moved = travel(from, player.velocity * dt, |p| {
             let p = push_out(p, &solids).clamp_length_max(WORLD_RADIUS);
-            (ground(p, feet) >= WATER_Y - WADE).then_some(p)
+            let allowed = ground(p, feet) >= WATER_Y - WADE && !under(&decks, p, feet);
+            allowed.then_some(p)
         });
         let travelled = moved.distance(from);
 
@@ -210,6 +213,14 @@ fn stand(ground: f32, decks: &[(&Walkable, &GlobalTransform)], xz: Vec2, feet: f
         .fold(ground, |top, (deck, _)| top.max(deck.y))
 }
 
+/// Whether a deck there is too high to step on and too low to walk under.
+fn under(decks: &[(&Walkable, &GlobalTransform)], xz: Vec2, feet: f32) -> bool {
+    decks.iter().any(|(deck, at)| {
+        let above = deck.y - feet;
+        above > STEP && above < HEADROOM && deck.contains(to_local(at, xz))
+    })
+}
+
 /// Moves by `step`; where `allow` refuses, slides along whichever axis it can.
 /// `allow` returns the place to end up in, or `None` if nobody may stand there.
 fn travel(from: Vec2, step: Vec2, allow: impl Fn(Vec2) -> Option<Vec2>) -> Vec2 {
@@ -242,9 +253,9 @@ struct Hint(Timer);
 fn spawn_hint(mut commands: Commands) {
     commands.spawn((
         Hint(Timer::from_seconds(9.0, TimerMode::Once)),
-        Text::new("Click to look around   WASD walk   Shift run   Space jump   Esc release mouse"),
-        TextFont::from_font_size(16.0),
-        TextColor(Color::WHITE.with_alpha(0.85)),
+        Text::new("Click to look | WASD walk | Shift run | Space jump | Esc mouse"),
+        TextFont::from_font_size(14.0),
+        TextColor(Color::WHITE.with_alpha(0.8)),
         Node {
             position_type: PositionType::Absolute,
             bottom: px(22),
@@ -265,7 +276,7 @@ fn fade_hint(
         if hint.0.tick(time.delta()).is_finished() {
             commands.entity(entity).despawn();
         } else {
-            color.0.set_alpha(0.85 * hint.0.remaining_secs().min(1.0));
+            color.0.set_alpha(0.8 * hint.0.remaining_secs().min(1.0));
         }
     }
 }
@@ -407,6 +418,20 @@ mod tests {
         assert!(
             out > layout::CABIN_SIZE.y / 2.0,
             "inside the cabin, at {at}"
+        );
+    }
+
+    #[test]
+    fn nobody_wades_under_the_dock() {
+        let mut walker = Walker::new();
+        let beside = layout::DOCK_START + Vec2::new(4.0, -1.5);
+        walker.put(beside);
+        let start = walker.player().feet;
+        assert!(start.y < layout::DOCK_Y - STEP, "starts too high: {start}");
+        let at = walker.walk_to(beside - Vec2::X * 4.0, 6.0);
+        assert!(
+            at.x > layout::DOCK_START.x + layout::DOCK_WIDTH / 2.0,
+            "under it, at {at}"
         );
     }
 

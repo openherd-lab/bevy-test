@@ -50,3 +50,8 @@ lto = "thin"
 codegen-units = 1
 strip = true
 panic = "abort"
+
+# Bevy's systems take what they need as arguments, and its queries are long types.
+[lints.clippy]
+too_many_arguments = "allow"
+type_complexity = "allow"
