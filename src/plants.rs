@@ -619,11 +619,11 @@ fn small_plants(b: &mut Builder, corner: Vec2, trees: &[(Vec2, f32)], placed: &P
     let mut rng = Rng::new((hash(corner.x as i32, corner.y as i32, 9) * 1e7) as u32 + 5);
     let middle = (corner + TILE * 0.5).length();
     let tufts = if middle < 26.0 {
-        2100
+        1900
     } else if middle < 40.0 {
-        1000
+        600
     } else {
-        380
+        200
     };
     let (root, green, gold) = (hex(0x34481d), hex(0x7f9a3a), hex(0xb3a552));
 
@@ -871,6 +871,6 @@ mod tests {
             triangles += b.index.len() / 3;
         }
         println!("{triangles} triangles of small plants");
-        assert!(triangles < 800_000, "{triangles} triangles");
+        assert!(triangles < 750_000, "{triangles} triangles");
     }
 }
