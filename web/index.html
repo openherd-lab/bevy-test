@@ -31,6 +31,14 @@ const fail = text => {
 const canvas = document.getElementById('game');
 canvas.addEventListener('contextmenu', event => event.preventDefault());
 
+// Esc makes the browser let the mouse go by itself, maybe without telling the game.
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement) return;
+  for (const type of ['keydown', 'keyup']) {
+    canvas.dispatchEvent(new KeyboardEvent(type, { key: 'Escape', code: 'Escape' }));
+  }
+});
+
 // winit leaves its event loop by throwing this; it isn't an error.
 const isControlFlow = error => String(error).includes('Using exceptions for control flow');
 
