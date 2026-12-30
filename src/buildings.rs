@@ -1160,12 +1160,12 @@ fn boat() -> Mesh {
                 ];
                 g.quad(q, mid + Vec3::new(s * 5.0, -5.0, 0.0), c);
             }
-            // The floor between the keel's two sides
+            // The floor, high enough to stay above the water
             let q = [
-                p(t0, 0.8, -1.0, 0.05),
-                p(t1, 0.8, -1.0, 0.05),
-                p(t1, 0.8, 1.0, 0.05),
-                p(t0, 0.8, 1.0, 0.05),
+                p(t0, 0.52, -1.0, 0.05),
+                p(t1, 0.52, -1.0, 0.05),
+                p(t1, 0.52, 1.0, 0.05),
+                p(t0, 0.52, 1.0, 0.05),
             ];
             if s > 0.0 {
                 g.quad(q, mid - Vec3::Y * 9.0, hex(0x9a7248));
@@ -1199,7 +1199,7 @@ fn boat() -> Mesh {
     g.quad(q, Vec3::ZERO, hex(0x35606b));
     g.quad(q.map(|v| v + Vec3::Z * 0.04), Vec3::Z * -9.0, hex(0xb98d5c));
     // Thwarts
-    for (z, w) in [(-1.35, 0.92), (-0.25, 1.14), (0.75, 0.86)] {
+    for (z, w) in [(-1.35, 0.92), (-0.25, 1.14), (0.75, 0.74)] {
         g.block(
             Vec3::new(0.0, 0.24, z),
             Vec3::new(w, 0.045, 0.26),
