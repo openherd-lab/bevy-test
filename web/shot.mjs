@@ -34,7 +34,7 @@ const finish = async code => {
   await rm(profile, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
   process.exit(code);
 };
-const deadline = setTimeout(() => { console.error('Gave up after 3 minutes'); finish(1); }, 180_000);
+const deadline = setTimeout(() => { console.error('Gave up after 8 minutes'); finish(1); }, 480_000);
 
 const port = await new Promise(found => {
   let text = '';
@@ -99,7 +99,10 @@ const button = { button: 'left', clickCount: 1 };
 await mouse('mousePressed', width / 2, height / 2, button);
 await mouse('mouseReleased', width / 2, height / 2, button);
 await frames(2);
-console.log('pointer locked:', await evaluate("document.pointerLockElement?.id === 'game'"));
+if (!await evaluate("document.pointerLockElement?.id === 'game'")) {
+  console.error('A click did not capture the mouse');
+  await finish(1);
+}
 await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'w', code: 'KeyW', windowsVirtualKeyCode: 87 });
 await frames(12);
 await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'w', code: 'KeyW', windowsVirtualKeyCode: 87 });
