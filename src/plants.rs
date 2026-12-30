@@ -372,7 +372,7 @@ fn rock(seed: u32) -> Mesh {
         .expect("a sphere has positions");
     let mut b = Builder::default();
     let (grey, warm, moss) = (hex(0x77736b), hex(0x918675), hex(0x5d7032));
-    for tri in points.chunks_exact(3) {
+    for tri in points.as_chunks::<3>().0 {
         let p = [0, 1, 2].map(|i| {
             let mut p = Vec3::from_array(tri[i]);
             for &(n, d) in &cuts {
