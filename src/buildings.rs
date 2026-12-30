@@ -680,7 +680,7 @@ fn boat() -> Mesh {
             let c = hex(TRIM);
             g.bar(p(t0, 0.0, s, 0.02), p(t1, 0.0, s, 0.02), 0.035, 0.035, 6, c, c);
             // Ribs
-            if i % 2 == 1 && i < n - 1 {
+            if i % 2 == 1 && i < n - 4 {
                 for k in 0..3 {
                     let (v0, v1) = (k as f32 / 4.0, (k + 1) as f32 / 4.0);
                     g.bar(p(t0, v0, s, 0.06), p(t0, v1, s, 0.06), 0.02, 0.02, 5, c, c);
