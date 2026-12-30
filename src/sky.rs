@@ -10,7 +10,7 @@ use bevy::{
     },
     mesh::MeshVertexBufferLayoutRef,
     pbr::{MaterialPipeline, MaterialPipelineKey},
-    post_process::bloom::Bloom,
+    post_process::{bloom::Bloom, light_shafts::LightShafts},
     prelude::*,
     render::{
         render_resource::{
@@ -67,7 +67,7 @@ fn spawn_sun(mut commands: Commands) {
     ));
 }
 
-/// Fog, bloom and colour, on the camera `main.rs` spawned.
+/// Fog, sun rays, bloom and colour, on the camera `main.rs` spawned.
 fn dress_camera(
     mut commands: Commands,
     camera: Single<Entity, With<MainCamera>>,
@@ -84,6 +84,18 @@ fn dress_camera(
         Bloom {
             intensity: 0.12,
             ..Bloom::NATURAL
+        },
+        // Only our own Bevy has this one: see the README.
+        LightShafts {
+            direction_to_light: sun_direction(),
+            intensity: 4.0,
+            tint: Color::linear_rgb(1.0, 0.85, 0.65),
+            // Just under the glowing sky around the sun, and above the hazy trees.
+            threshold: 1.6,
+            // Small enough to leave out the lamps and the sun's glitter on the lake.
+            source_radius: 0.6,
+            length: 0.7,
+            ..default()
         },
         // The colour of the horizon away from the sun; the sun adds the rest.
         DistanceFog {
