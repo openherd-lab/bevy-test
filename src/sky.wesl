@@ -41,8 +41,17 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let towards = max(dot(dir, SUN), 0.0);
     var colour = sky_colour(dir);
 
-    // The sun: a soft disc, a little larger than life.
-    colour += vec3<f32>(30.0, 17.0, 7.0) * smoothstep(0.99986, 0.99995, towards);
+    // The sun: a soft disc, a little larger than life. It's measured on the screen and not in the
+    // sky, because a wide view would stretch it into an egg near the edge.
+    let sun = view.clip_from_world * vec4<f32>(view.world_position + SUN * 100.0, 1.0);
+    if (sun.w > 0.0) {
+        let half_size = view.viewport.zw * 0.5;
+        let here = (in.position.xy - view.viewport.xy - half_size) * vec2<f32>(1.0, -1.0);
+        let off = length(here - sun.xy / sun.w * half_size);
+        // Pixels for one radian, in the middle of the view.
+        let radian = view.clip_from_view[1][1] * half_size.y;
+        colour += vec3<f32>(30.0, 17.0, 7.0) * (1.0 - smoothstep(0.0185, 0.0240, off / radian));
+    }
 
     if (dir.y > 0.01) {
         // A flat layer of cloud, stretched along the wind.
