@@ -10,4 +10,34 @@ What "done" looks like:
 - It runs in a web browser.
 - The README says how to build it, run it and take a picture of it on a computer with no screen and no graphics card.
 
+## Run it
+
+You need [Rust](https://rustup.rs) 1.97.1 or newer. On Linux also a C compiler, `pkg-config` and the Wayland headers: `sudo apt install build-essential pkg-config libwayland-dev libxkbcommon-dev libxkbcommon-x11-0`.
+
+```sh
+cargo run
+```
+
+The first build compiles Bevy, which takes some minutes; after that it's seconds.
+
+## Take a picture, with no screen and no graphics card
+
+Pictures are drawn to an image instead of a window, through Vulkan. Mesa's software driver is enough:
+
+```sh
+sudo apt install mesa-vulkan-drivers
+cargo build
+./target/debug/bevy-test --screenshot out.png --view spawn
+```
+
+`--view` is one of `spawn`, `cabin`, `dock`, `campfire`, `lake`, `back` and `aerial`. Or put the camera anywhere with `--cam x,y,z,yaw,pitch`, in metres and degrees; yaw 0 looks north, at the lake. `--size 640x360` is quicker than the usual 1280x720, and `--frames N` lets N frames of 1/30 s pass first, to see things move. The same command always gives the same picture.
+
+## How the code is laid out
+
+Each file in `src/` is one Bevy plugin. `layout.rs` is what they share: the ground's height, where things stand, what's solid. `shot.rs` takes the pictures.
+
+## Licence and sources
+
 Code: MIT. Anything else, such as models, textures or sounds, has to be free to use and listed here with where it came from.
+
+So far there's nothing else: every model, texture and colour is made in code.
