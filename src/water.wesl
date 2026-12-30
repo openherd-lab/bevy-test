@@ -64,7 +64,7 @@ fn mirrored(p: vec2<f32>, r: vec3<f32>) -> vec3<f32> {
     let climb = max(r.y, 0.0) / flat_length * (reach + mix(42.0, 5.0, near));
     let sky = sky_colour(normalize(vec3<f32>(r.x, abs(r.y), r.z)));
     let haze = sky_colour(normalize(vec3<f32>(d.x, 0.02, d.y)));
-    let trees = mix(vec3<f32>(0.022, 0.036, 0.018), haze, 1.0 - exp(-reach * 0.0035));
+    let trees = mix(vec3<f32>(0.020, 0.040, 0.024), haze, 1.0 - exp(-reach * 0.0010));
     return mix(trees, sky, smoothstep(height - 0.9, height + 0.9, climb));
 }
 
