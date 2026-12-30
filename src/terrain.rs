@@ -55,7 +55,7 @@ fn spawn(
         reflectance: 0.1,
         ..default()
     };
-    commands.spawn((
+    let mut ground_entity = commands.spawn((
         Name::new("Ground"),
         Mesh3d(meshes.add(ground())),
         MeshMaterial3d(detailed.add(GroundMaterial {
@@ -63,6 +63,11 @@ fn spawn(
             extension: GroundDetail {},
         })),
     ));
+    // In the browser the shadow map reaches only 60 m, too near for a hill's shadow to be missed,
+    // and this is the biggest mesh there is.
+    if cfg!(target_arch = "wasm32") {
+        ground_entity.insert(NotShadowCaster);
+    }
     let material = plain.add(base);
     for ring in 0..2 {
         commands.spawn((
