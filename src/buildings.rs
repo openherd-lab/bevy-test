@@ -892,7 +892,7 @@ fn dock_transform() -> Transform {
 }
 
 /// Fences, as polylines.
-const FENCES: [&[Vec2]; 2] = [
+pub const FENCES: [&[Vec2]; 2] = [
     &[
         Vec2::new(-1.0, 26.0),
         Vec2::new(-1.6, 19.0),
@@ -907,16 +907,16 @@ const FENCES: [&[Vec2]; 2] = [
 ];
 
 /// Lantern posts beside the paths, and the way their arm points (0 is +X, positive turns left).
-const LANTERNS: [(Vec2, f32); 4] = [
+pub const LANTERNS: [(Vec2, f32); 4] = [
     (Vec2::new(5.0, 14.9), PI),
     (Vec2::new(4.6, 2.4), 2.6),
     (Vec2::new(-9.0, -5.0), -1.3),
     (Vec2::new(-10.6, 1.2), 0.9),
 ];
 
-const WELL: Vec2 = Vec2::new(5.4, 8.6);
+pub const WELL: Vec2 = Vec2::new(5.4, 8.6);
 /// At the fork of the paths.
-const SIGN: Vec2 = Vec2::new(2.1, 5.6);
+pub const SIGN: Vec2 = Vec2::new(2.1, 5.6);
 
 /// Where the log seats lie around the campfire, as angles from +X towards +Z.
 const SEATS: [f32; 3] = [0.35, 1.65, 2.95];
