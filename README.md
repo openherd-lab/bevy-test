@@ -34,7 +34,7 @@ python3 -m http.server -d dist
 
 Then open http://localhost:8000. `web/build.sh` downloads `wasm-bindgen` and `wasm-opt` into `target/` the first time. `dist/` is a plain static site.
 
-`node web/shot.mjs out` opens `dist/` in headless Chromium without a graphics card, walks and looks around, and saves `out-start.png`, `out-walked.png` and `out-turned.png`.
+`node web/shot.mjs out` opens `dist/` in headless Chromium without a graphics card, walks and looks around, and saves `out-start.png`, `out-walked.png`, `out-turned.png` and `out-released.png`.
 
 ## Take a picture, with no screen and no graphics card
 

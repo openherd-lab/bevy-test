@@ -107,6 +107,12 @@ await picture('walked');
 for (let i = 1; i <= 10; i++) await mouse('mouseMoved', width / 2 + i * 20, height / 2);
 await frames(2);
 await picture('turned');
+// What Esc does in a browser: the mouse is free, and moving it must not turn the view any more.
+await evaluate('document.exitPointerLock()');
+await frames(3);
+for (let i = 1; i <= 10; i++) await mouse('mouseMoved', width / 2 - i * 20, height / 2);
+await frames(2);
+await picture('released');
 const start = Date.now();
 await frames(3);
 console.log(`${(3000 / (Date.now() - start)).toFixed(1)} frames a second`);
