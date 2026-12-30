@@ -69,7 +69,7 @@ fn dress_camera(
     mut images: ResMut<Assets<Image>>,
 ) {
     let mut grading = ColorGrading::default();
-    grading.global.post_saturation = 1.2;
+    grading.global.post_saturation = 1.1;
     grading.shadows.lift = 0.004;
 
     commands.entity(*camera).insert((
