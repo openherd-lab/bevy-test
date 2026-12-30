@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Bevy test</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2b2233; }
+  body { color: #f6e3cd; font: 16px/1.5 system-ui, sans-serif; }
+  canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+  #loading {
+    position: fixed; inset: 0; display: grid; place-content: center; gap: 14px; text-align: center;
+    background: linear-gradient(#3b3350, #b56a55 70%, #e9a46a); transition: opacity .8s; padding: 24px;
+  }
+  #loading.done { opacity: 0; pointer-events: none; }
+  progress { width: 240px; height: 6px; justify-self: center; accent-color: #ffd9a0; }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0"></canvas>
+<div id="loading"><div id="message">Loading</div><progress id="bar" max="1" value="0"></progress></div>
+<script type="module">
+const loading = document.getElementById('loading');
+const message = document.getElementById('message');
+const bar = document.getElementById('bar');
+const fail = text => {
+  loading.classList.remove('done');
+  message.textContent = text;
+  bar.hidden = true;
+};
+const canvas = document.getElementById('game');
+canvas.addEventListener('contextmenu', event => event.preventDefault());
+
+// winit leaves its event loop by throwing this; it isn't an error.
+const isControlFlow = error => String(error).includes('Using exceptions for control flow');
+
+if (!document.createElement('canvas').getContext('webgl2')) {
+  fail('This needs WebGL2, which this browser does not offer.');
+} else {
+  try {
+    const [{ default: init }, response] = await Promise.all([
+      import('./game.js'), fetch('./game_bg.wasm'),
+    ]);
+    if (!response.ok) throw new Error(`game_bg.wasm: ${response.status}`);
+    // Content-Length is the compressed size, so the build writes the real one here.
+    const total = __WASM_BYTES__;
+    let got = 0;
+    const counted = response.body.pipeThrough(new TransformStream({
+      transform(chunk, controller) {
+        got += chunk.length;
+        bar.value = got / total;
+        if (got >= total) message.textContent = 'Starting';
+        controller.enqueue(chunk);
+      },
+    }));
+    const wasm = new Response(counted, { headers: { 'Content-Type': 'application/wasm' } });
+    try {
+      await init({ module_or_path: wasm });
+    } catch (error) {
+      if (!isControlFlow(error)) throw error;
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      loading.classList.add('done');
+      canvas.focus();
+    }));
+  } catch (error) {
+    console.error(error);
+    fail(`It could not start: ${error.message ?? error}`);
+  }
+}
+</script>
+</body>
+</html>

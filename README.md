@@ -20,6 +20,22 @@ cargo run
 
 The first build compiles Bevy, which takes some minutes; after that it's seconds.
 
+Click to look around with the mouse, Esc lets it go. WASD or the arrow keys walk, Shift runs, Space jumps. On a touch screen, drag on the left half to walk and on the right half to look.
+
+## Build it for the browser
+
+It needs WebGL2, which every current browser has.
+
+```sh
+rustup target add wasm32-unknown-unknown
+web/build.sh
+python3 -m http.server -d dist
+```
+
+Then open http://localhost:8000. `web/build.sh` downloads `wasm-bindgen` and `wasm-opt` into `target/` the first time. `dist/` is a plain static site.
+
+`node web/shot.mjs out` opens `dist/` in headless Chromium without a graphics card, walks and looks around, and saves `out-start.png`, `out-walked.png` and `out-turned.png`.
+
 ## Take a picture, with no screen and no graphics card
 
 Pictures are drawn to an image instead of a window, through Vulkan. Mesa's software driver is enough:
