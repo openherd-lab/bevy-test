@@ -2,6 +2,7 @@
 //! share. `--screenshot out.png --view NAME` takes a picture instead of opening a window.
 
 mod buildings;
+mod geo;
 mod layout;
 mod life;
 mod plants;
