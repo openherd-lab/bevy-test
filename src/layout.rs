@@ -15,7 +15,7 @@ pub const EYE_HEIGHT: f32 = 1.65;
 
 /// Where the player starts (XZ), and the way they look (0 is -Z; positive turns left).
 pub const SPAWN: Vec2 = Vec2::new(3.0, 19.0);
-pub const SPAWN_YAW: f32 = 0.22;
+pub const SPAWN_YAW: f32 = 0.08;
 
 /// Centre of the cabin's floor (XZ). Its front (local +Z) looks at the campfire.
 pub const CABIN: Vec2 = Vec2::new(-14.0, -4.0);

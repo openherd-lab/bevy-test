@@ -42,7 +42,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     var colour = sky_colour(dir);
 
     // The sun: a soft disc, a little larger than life.
-    colour += vec3<f32>(30.0, 17.0, 7.0) * smoothstep(0.99978, 0.99992, towards);
+    colour += vec3<f32>(30.0, 17.0, 7.0) * smoothstep(0.99986, 0.99995, towards);
 
     if (dir.y > 0.01) {
         // A flat layer of cloud, stretched along the wind.

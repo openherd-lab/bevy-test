@@ -73,7 +73,7 @@ fn spawn_camera(mut commands: Commands) {
         MainCamera,
         Camera3d::default(),
         Projection::from(PerspectiveProjection {
-            fov: 65f32.to_radians(),
+            fov: 57f32.to_radians(),
             near: 0.08,
             far: 1200.0,
             ..default()
