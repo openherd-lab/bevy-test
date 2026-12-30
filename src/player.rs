@@ -253,9 +253,9 @@ struct Hint(Timer);
 fn spawn_hint(mut commands: Commands) {
     commands.spawn((
         Hint(Timer::from_seconds(9.0, TimerMode::Once)),
-        Text::new("Click to look around   WASD walk   Shift run   Space jump   Esc release mouse"),
-        TextFont::from_font_size(16.0),
-        TextColor(Color::WHITE.with_alpha(0.85)),
+        Text::new("Click to look | WASD walk | Shift run | Space jump | Esc mouse"),
+        TextFont::from_font_size(14.0),
+        TextColor(Color::WHITE.with_alpha(0.8)),
         Node {
             position_type: PositionType::Absolute,
             bottom: px(22),
@@ -276,7 +276,7 @@ fn fade_hint(
         if hint.0.tick(time.delta()).is_finished() {
             commands.entity(entity).despawn();
         } else {
-            color.0.set_alpha(0.85 * hint.0.remaining_secs().min(1.0));
+            color.0.set_alpha(0.8 * hint.0.remaining_secs().min(1.0));
         }
     }
 }
