@@ -341,6 +341,7 @@ mod tests {
                 TransformPlugin,
                 PlayerPlugin,
                 crate::buildings::BuildingsPlugin,
+                crate::plants::PlantsPlugin,
             ))
             .init_asset::<Image>()
             .init_asset::<Mesh>()

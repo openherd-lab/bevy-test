@@ -52,6 +52,9 @@ impl MaterialExtension for Wind {
             AssetPath::from_path_buf(embedded_path!("plants.wesl")).with_source("embedded"),
         )
     }
+    fn fragment_shader() -> ShaderRef {
+        Self::vertex_shader()
+    }
     // The prepass would draw these unswayed, and the depths would not match.
     fn enable_prepass() -> bool {
         false
@@ -616,11 +619,11 @@ fn small_plants(b: &mut Builder, corner: Vec2, trees: &[(Vec2, f32)], placed: &P
     let mut rng = Rng::new((hash(corner.x as i32, corner.y as i32, 9) * 1e7) as u32 + 5);
     let middle = (corner + TILE * 0.5).length();
     let tufts = if middle < 26.0 {
-        2100
+        1900
     } else if middle < 40.0 {
-        1000
+        600
     } else {
-        380
+        200
     };
     let (root, green, gold) = (hex(0x34481d), hex(0x7f9a3a), hex(0xb3a552));
 
@@ -664,7 +667,7 @@ fn small_plants(b: &mut Builder, corner: Vec2, trees: &[(Vec2, f32)], placed: &P
     }
 
     // Short turf between the tufts, one triangle a blade.
-    let turf = if middle < 26.0 { 5200 } else { 2200 };
+    let turf = if middle < 26.0 { 4600 } else { 1300 };
     let wide = if middle < 26.0 { 0.03 } else { 0.055 };
     for _ in 0..turf {
         let p = corner + Vec2::new(rng.unit(), rng.unit()) * TILE;
@@ -849,5 +852,25 @@ fn flower(b: &mut Builder, rng: &mut Rng, at: Vec3, color: Vec3, r: f32, sway: f
         .collect();
     for i in 0..5 {
         b.tri(up, ring[i], ring[(i + 1) % 5]);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What the browser has to draw at worst. Raise the limit only after trying it there.
+    #[test]
+    fn the_small_plants_stay_affordable() {
+        let tiles = (HALF * 2.0 / TILE) as i32;
+        let mut triangles = 0;
+        for i in 0..tiles * tiles {
+            let mut b = Builder::default();
+            let corner = Vec2::new((i % tiles) as f32, (i / tiles) as f32) * TILE - HALF;
+            small_plants(&mut b, corner, &[], &Placed::default());
+            triangles += b.index.len() / 3;
+        }
+        println!("{triangles} triangles of small plants");
+        assert!(triangles < 750_000, "{triangles} triangles");
     }
 }
