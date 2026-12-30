@@ -3,6 +3,7 @@
 
 mod buildings;
 mod layout;
+mod life;
 mod plants;
 mod player;
 mod shot;
@@ -60,6 +61,7 @@ fn main() {
             water::WaterPlugin,
             plants::PlantsPlugin,
             buildings::BuildingsPlugin,
+            life::LifePlugin,
         ))
         .run();
 }
