@@ -273,6 +273,8 @@ fn fade_hint(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::time::TimeUpdateStrategy;
+    use std::time::Duration;
 
     fn at(x: f32, z: f32, yaw: f32) -> GlobalTransform {
         Transform::from_xyz(x, 0.0, z)
@@ -314,5 +316,104 @@ mod tests {
     fn walking_into_deep_water_slides_along_it() {
         let to = travel(Vec2::ZERO, Vec2::splat(1.0), |p| (p.y < 0.5).then_some(p));
         assert_eq!(to, Vec2::new(1.0, 0.0));
+    }
+
+    /// Someone walking through the real scene, with keys held but nothing drawn.
+    struct Walker(App);
+
+    impl Walker {
+        fn new() -> Self {
+            let mut app = App::new();
+            app.add_plugins((
+                MinimalPlugins,
+                AssetPlugin::default(),
+                TransformPlugin,
+                PlayerPlugin,
+                crate::buildings::BuildingsPlugin,
+            ))
+            .init_asset::<Image>()
+            .init_asset::<Mesh>()
+            .init_asset::<StandardMaterial>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<ButtonInput<MouseButton>>()
+            .init_resource::<AccumulatedMouseMotion>()
+            .init_resource::<Touches>()
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                16,
+            )));
+            app.world_mut().spawn((MainCamera, Transform::default()));
+            app.update();
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(KeyCode::KeyW);
+            Self(app)
+        }
+
+        fn player(&mut self) -> Mut<'_, Player> {
+            let world = self.0.world_mut();
+            world.query::<&mut Player>().single_mut(world).unwrap()
+        }
+
+        fn put(&mut self, xz: Vec2) {
+            self.player().feet = layout::on_ground(xz);
+        }
+
+        /// Heads for `to` until it's near or `seconds` pass, and returns where that ends.
+        fn walk_to(&mut self, to: Vec2, seconds: f32) -> Vec3 {
+            for _ in 0..(seconds / 0.016) as u32 {
+                let mut player = self.player();
+                let way = to - player.feet.xz();
+                if way.length() < 0.3 {
+                    break;
+                }
+                player.yaw = (-way.x).atan2(-way.y);
+                self.0.update();
+            }
+            self.player().feet
+        }
+    }
+
+    #[test]
+    fn the_paths_lead_onto_the_dock_and_it_ends_in_deep_water() {
+        let mut walker = Walker::new();
+        for to in layout::PATHS[0][2..].iter().chain(&layout::PATHS[2][1..]) {
+            let at = walker.walk_to(*to, 15.0);
+            assert!(
+                at.xz().distance(*to) < 0.3,
+                "stuck at {at} on the way to {to}"
+            );
+        }
+        let end = layout::DOCK_START - Vec2::Y * (layout::DOCK_LENGTH - 1.5);
+        let at = walker.walk_to(end, 15.0);
+        assert!(at.xz().distance(end) < 0.3, "stuck at {at} on the dock");
+        assert!((at.y - layout::DOCK_Y).abs() < 0.1, "not on the deck: {at}");
+
+        let at = walker.walk_to(end - Vec2::Y * 20.0, 10.0);
+        assert!(at.z > end.y - 2.5, "walked into the lake, to {at}");
+    }
+
+    #[test]
+    fn the_porch_can_be_climbed_and_the_cabin_is_solid() {
+        let mut walker = Walker::new();
+        let front = Vec2::from_angle(-layout::CABIN_YAW).rotate(Vec2::Y);
+        walker.put(layout::CABIN + front * 8.0);
+        let at = walker.walk_to(layout::CABIN, 10.0);
+        let out = (at.xz() - layout::CABIN).dot(front);
+        assert!(
+            at.y > layout::CABIN_GROUND_Y + 0.4,
+            "not on the porch: {at}"
+        );
+        assert!(
+            out > layout::CABIN_SIZE.y / 2.0,
+            "inside the cabin, at {at}"
+        );
+    }
+
+    #[test]
+    fn nobody_leaves_the_world() {
+        let mut walker = Walker::new();
+        walker.put(Vec2::new(0.0, 44.0));
+        let at = walker.walk_to(Vec2::new(0.0, 90.0), 8.0);
+        assert!(at.xz().length() < WORLD_RADIUS + 0.1, "got out, to {at}");
     }
 }
