@@ -12,7 +12,7 @@ mkdir -p "$tools"
 
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64) bindgen_host=x86_64-unknown-linux-musl; binaryen_host=x86_64-linux ;;
-  Linux-aarch64) bindgen_host=aarch64-unknown-linux-gnu; binaryen_host=aarch64-linux ;;
+  Linux-aarch64) bindgen_host=aarch64-unknown-linux-musl; binaryen_host=aarch64-linux ;;
   Darwin-arm64) bindgen_host=aarch64-apple-darwin; binaryen_host=arm64-macos ;;
   Darwin-x86_64) bindgen_host=x86_64-apple-darwin; binaryen_host=x86_64-macos ;;
   *) echo "No prebuilt web tools for this system" >&2; exit 1 ;;
@@ -33,7 +33,10 @@ rm -rf dist
 mkdir dist
 "$bindgen" --target web --no-typescript --out-dir dist --out-name game \
   "target/wasm32-unknown-unknown/web/$name.wasm"
-"$wasm_opt" -Oz --all-features -o dist/game.wasm dist/game_bg.wasm
+# Only what Rust emits by default: --all-features also turns on what browsers don't have yet.
+"$wasm_opt" -Oz --enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int \
+  --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue \
+  --enable-call-indirect-overlong -o dist/game.wasm dist/game_bg.wasm
 mv dist/game.wasm dist/game_bg.wasm
 cp web/index.html dist/
 size=$(wc -c < dist/game_bg.wasm)
