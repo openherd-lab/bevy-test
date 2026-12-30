@@ -23,11 +23,11 @@ impl Plugin for BuildingsPlugin {
     }
 }
 
-const LOG: u32 = 0x9a6238;
+const LOG: u32 = 0x8a6244;
 const LOG_END: u32 = 0xd9ae74;
 const PLANK: u32 = 0xa17a50;
-const TRIM: u32 = 0x6b4226;
-const ROOF: u32 = 0x7c4434;
+const TRIM: u32 = 0x64452f;
+const ROOF: u32 = 0x74493c;
 const STONE: u32 = 0x8d8a84;
 const IRON: u32 = 0x24252a;
 
@@ -80,7 +80,7 @@ fn glow(m: &mut Assets<StandardMaterial>) -> Handle<StandardMaterial> {
 }
 
 fn warm(k: f32) -> LinearRgba {
-    LinearRgba::new(1.0 * k, 0.52 * k, 0.17 * k, 1.0)
+    LinearRgba::new(k, 0.42 * k, 0.09 * k, 1.0)
 }
 
 /// The lantern itself, its top ring at `o`: iron in `g`, light in `l`.
@@ -502,7 +502,7 @@ fn cabin(
         floor(Vec2::new(step_x, z), Vec2::new(0.95, 0.2), y);
     }
 
-    spawn_smoke(&mut commands, &mut meshes, &mut materials, &mut images, chimney_top, 6.5, 0.8, 16, 12.0, 0.3);
+    spawn_smoke(&mut commands, &mut meshes, &mut materials, &mut images, chimney_top, 6.5, 0.8, 16, 12.0, 0.5);
 }
 
 /// A collider for a box given in the ground plane of `base`.
@@ -698,10 +698,10 @@ fn boat() -> Mesh {
     }
     // Oars, shipped across the seats
     for s in [-1.0, 1.0] {
-        let (a, b) = (Vec3::new(s * 0.14, 0.31, -1.5), Vec3::new(s * 0.26, 0.37, 0.95));
+        let (a, b) = (Vec3::new(s * 0.16, 0.31, -1.55), Vec3::new(s * 0.13, 0.33, 0.7));
         let c = hex(0xd9b98a);
         g.bar(a, b, 0.02, 0.024, 6, c, c);
-        g.boxx(b + (b - a).normalize() * 0.2, Vec3::new(0.14, 0.025, 0.46), Quat::from_rotation_y(0.05 * s), 0.01, c);
+        g.boxx(b + (b - a).normalize() * 0.2, Vec3::new(0.14, 0.025, 0.46), Quat::IDENTITY, 0.01, c);
     }
     g.build()
 }
@@ -830,7 +830,7 @@ fn campfire(
         let side = Vec3::new(-a.sin(), 0.0, a.cos());
         let mid = CAMPFIRE + d.xz() * 1.9;
         let y = height(mid.x, mid.y) - o.y + 0.2;
-        let c = g.vary(hex(0x7a5638), 0.12);
+        let c = g.vary(hex(0x6b5340), 0.12);
         let m = d * 1.9 + Vec3::Y * y;
         g.bar(m - side * 0.75, m + side * 0.75, 0.22, 0.2, 11, c, hex(LOG_END));
         seats.push((mid, a));
@@ -844,9 +844,9 @@ fn campfire(
         children![
             (Mesh3d(meshes.add(l.build())), MeshMaterial3d(glow(&mut materials)), NotShadowCaster),
             (
-                PointLight { color: Color::srgb(1.0, 0.52, 0.2), intensity: 90_000.0, range: 14.0, ..default() },
+                PointLight { color: Color::srgb(1.0, 0.52, 0.2), intensity: 130_000.0, range: 14.0, ..default() },
                 Transform::from_translation(light),
-                Flicker { base: 90_000.0, amount: 0.3, phase: 5.0 },
+                Flicker { base: 130_000.0, amount: 0.3, phase: 5.0 },
             ),
         ],
     ));
@@ -893,7 +893,7 @@ fn campfire(
             NotShadowCaster,
         ));
     }
-    spawn_smoke(&mut commands, &mut meshes, &mut materials, &mut images, o + Vec3::Y * 0.9, 4.0, 0.5, 10, 8.0, 0.13);
+    spawn_smoke(&mut commands, &mut meshes, &mut materials, &mut images, o + Vec3::Y * 0.9, 4.0, 0.5, 10, 8.0, 0.22);
 }
 
 /// A flame of height 1 and radius 1, fading out at the top.
