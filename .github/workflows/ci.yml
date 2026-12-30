@@ -39,7 +39,7 @@ jobs:
           path: dist
 
   pages:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
     needs: [check, web]
     runs-on: ubuntu-latest
     permissions:
